@@ -1,0 +1,36 @@
+# Compile l'APK Wear OS à chaque modification et le publie dans « Releases ».
+name: Compiler l'APK montre
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Compiler
+        run: gradle assembleRelease --no-daemon --stacktrace
+      - name: Renommer l'APK
+        run: cp app/build/outputs/apk/release/app-release.apk mon-ecole-montre.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mon-ecole-montre
+          path: mon-ecole-montre.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Mon École montre 1.0.${{ github.run_number }}
+          files: mon-ecole-montre.apk
